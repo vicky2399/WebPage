@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloomère — Flowers That Speak From the Heart</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: { 50: '#FDFBF9', 100: '#FDF8F5', 200: '#F5EDE7', 300: '#EDE3DA' },
+                        rose: { soft: '#D4A0A0', deep: '#C47A7A', light: '#F0D5D5', bg: '#FDF0F0' },
+                        sage: { soft: '#A8B5A0', deep: '#8A9B7F', light: '#D4DDD0', bg: '#F0F5ED' },
+                        lavender: { soft: '#C5B8D4', deep: '#A898BF', light: '#E4DCEF', bg: '#F0ECF5' },
+                        gold: { soft: '#C9A96E', deep: '#B08D4A', light: '#E8D9B4' },
+                        bark: { DEFAULT: '#2D2926', light: '#6B5E57', lighter: '#9B8E87', muted: '#B8ADA7' },
+                    },
+                    fontFamily: { serif: ['Playfair Display', 'serif'], sans: ['Inter', 'sans-serif'] },
+                    borderRadius: { '4xl': '2rem', '5xl': '2.5rem' },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; }
+
+        .noise-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.018;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-track { animation: marquee 30s linear infinite; }
+        .marquee-track:hover { animation-play-state: paused; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+        }
+        .float-animation { animation: float 6s ease-in-out infinite; }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        .pulse-soft { animation: pulse-soft 3s ease-in-out infinite; }
+
+        .hero-image-wrapper {
+            clip-path: ellipse(85% 90% at 50% 50%);
+        }
+        @media (max-width: 1023px) {
+            .hero-image-wrapper { clip-path: ellipse(95% 85% at 50% 50%); }
+        }
+
+        .product-card .quick-add {
+            opacity: 0; transform: translateY(8px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .product-card:hover .quick-add {
+            opacity: 1; transform: translateY(0);
+        }
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        .product-image { transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        .occasion-card:hover .occasion-image {
+            transform: scale(1.08);
+        }
+        .occasion-image { transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+        .occasion-card:hover .occasion-overlay { opacity: 1; }
+        .occasion-overlay { transition: opacity 0.5s ease; }
+
+        .feature-card {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px -15px rgba(45, 41, 38, 0.1);
+        }
+
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1.5px;
+            background: #C47A7A; transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        .wishlist-btn.active svg { fill: #C47A7A; color: #C47A7A; }
+
+        .toast-enter { animation: toastIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .toast-exit { animation: toastOut 0.4s ease forwards; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(20px) scale(0.95); }
+        }
+
+        .mobile-menu {
+            clip-path: inset(0 0 100% 0);
+            transition: clip-path 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+        .mobile-menu.open { clip-path: inset(0 0 0 0); }
+
+        .organic-divider {
+            position: relative; height: 60px; overflow: hidden;
+        }
+        .organic-divider svg { position: absolute; bottom: 0; width: 100%; }
+
+        ::selection { background: #F0D5D5; color: #2D2926; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #D4A0A0 0%, #C47A7A 100%);
+            box-shadow: 0 8px 30px -8px rgba(212, 160, 160, 0.5);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 12px 40px -8px rgba(196, 122, 122, 0.6);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-secondary:hover { transform: translateY(-1px); }
+
+        .back-to-top {
+            opacity: 0; transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+        .back-to-top.visible { opacity: 1; transform: translateY(0); }
+
+        .star-filled { color: #C9A96E; }
+        .star-empty { color: #EDE3DA; }
+
+        input::placeholder { color: #B8ADA7; }
+        input:focus { outline: none; }
+    </style>
+</head>
+
+<body class="font-sans text-bark bg-cream-100 antialiased overflow-x-hidden">
+    <div class="noise-overlay"></div>
+
+    <!-- ============ NAVBAR ============ -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+        <div class="max-w-[1400px] mx-auto px-5 md:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo -->
+                <a href="#" class="font-serif text-2xl md:text-[1.7rem] font-medium tracking-tight text-bark relative z-50">
+                    Bloom<span class="text-rose-deep italic">è</span>re
+                </a>
+
+                <!-- Desktop Nav -->
+                <div class="hidden lg:flex items-center gap-8">
+                    <a href="#occasions" class="nav-link text-[13px] font-medium tracking-wide text-bark-light hover:text-bark transition-colors">Shop</a>
+                    <a href="#occasions" class="nav-link text-[13px] font-medium tracking-wide text-bark-light hover:text-bark transition-colors">Occasions</a>
+                    <a href="#why-us" class="nav-link text-[13px] font-medium tracking-wide text-bark-light hover:text-bark transition-colors">About</a>
+                    <a href="#footer" class="nav-link text-[13px] font-medium tracking-wide text-bark-light hover:text-bark transition-colors">Contact</a>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-3 md:gap-4 relative z-50">
+                    <button class="hidden md:flex w-10 h-10 items-center justify-center rounded-full hover:bg-cream-200 transition-colors">
+                        <i data-lucide="search" class="w-[18px] h-[18px] text-bark-light"></i>
+                    </button>
+                    <button class="hidden md:flex w-10 h-10 items-center justify-center rounded-full hover:bg-cream-200 transition-colors">
+                        <i data-lucide="user" class="w-[18px] h-[18px] text-bark-light"></i>
+                    </button>
+                    <button id="cart-btn" class="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-cream-200 transition-colors">
+                        <i data-lucide="shopping-bag" class="w-[18px] h-[18px] text-bark-light"></i>
+                        <span id="cart-count" class="absolute -top-0.5 -right-0.5 w-5 h-5 bg-rose-deep text-white text-[10px] font-semibold rounded-full flex items-center justify-center opacity-0 scale-0 transition-all duration-300">0</span>
+                    </button>
+                    <button id="menu-toggle" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-full hover:bg-cream-200 transition-colors">
+                        <i data-lucide="menu" class="w-5 h-5 text-bark" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============ MOBILE MENU ============ -->
+    <div id="mobile-menu" class="mobile-menu fixed inset-0 z-40 bg-cream-100">
+        <div class="flex flex-col justify-center items-center h-full gap-8 px-8">
+            <a href="#occasions" class="mobile-nav-link font-serif text-4xl font-medium text-bark hover:text-rose-deep transition-colors">Shop</a>
+            <a href="#occasions" class="mobile-nav-link font-serif text-4xl font-medium text-bark hover:text-rose-deep transition-colors">Occasions</a>
+            <a href="#why-us" class="mobile-nav-link font-serif text-4xl font-medium text-bark hover:text-rose-deep transition-colors">About</a>
+            <a href="#footer" class="mobile-nav-link font-serif text-4xl font-medium text-bark hover:text-rose-deep transition-colors">Contact</a>
+            <div class="flex items-center gap-6 mt-8">
+                <a href="#" class="w-12 h-12 rounded-full border border-bark/10 flex items-center justify-center hover:bg-cream-200 transition-colors">
+                    <i data-lucide="instagram" class="w-5 h-5 text-bark-light"></i>
+                </a>
+                <a href="#" class="w-12 h-12 rounded-full border border-bark/10 flex items-center justify-center hover:bg-cream-200 transition-colors">
+                    <i data-lucide="facebook" class="w-5 h-5 text-bark-light"></i>
+                </a>
+                <a href="#" class="w-12 h-12 rounded-full border border-bark/10 flex items-center justify-center hover:bg-cream-200 transition-colors">
+                    <i data-lucide="twitter" class="w-5 h-5 text-bark-light"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ HERO SECTION ============ -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-20 pb-12 md:pb-20 overflow-hidden">
+        <!-- Background Decorations -->
+        <div class="absolute top-20 right-0 w-[500px] h-[500px] bg-sage-soft/15 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-10 w-[300px] h-[300px] bg-rose-soft/10 rounded-full blur-[80px] pointer-events-none"></div>
+        <div class="absolute top-1/3 left-1/4 w-[200px] h-[200px] bg-lavender-soft/10 rounded-full blur-[60px] pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto px-5 md:px-8 w-full">
+            <div class="grid lg:grid-cols-2 gap-10 lg:gap-8 items-center">
+                <!-- Left: Content -->
+                <div class="relative z-10 order-2 lg:order-1">
+                    <div class="hero-reveal">
+                        <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-rose-deep mb-6 md:mb-8">
+                            <span class="w-8 h-px bg-rose-deep"></span>
+                            Handcrafted with Love
+                        </span>
+                    </div>
+
+                    <h1 class="hero-reveal font-serif text-[2.75rem] sm:text-6xl md:text-[4.25rem] lg:text-[4.75rem] font-medium leading-[1.05] tracking-tight text-bark mb-6 md:mb-8">
+                        Flowers That<br>
+                        <span class="italic text-rose-deep">Speak</span> From<br>
+                        the Heart
+                    </h1>
+
+                    <p class="hero-reveal text-bark-light text-base md:text-lg leading-relaxed max-w-md mb-8 md:mb-10 font-light">
+                        Artfully arranged bouquets crafted from the freshest seasonal blooms. Delivered with care to make every moment unforgettable.
+                    </p>
+
+                    <div class="hero-reveal flex flex-wrap items-center gap-4 mb-10 md:mb-14">
+                        <a href="#products" class="btn-primary text-white px-8 py-4 rounded-full font-medium text-sm tracking-wide inline-flex items-center gap-2.5">
+                            Shop Bouquets
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#occasions" class="btn-secondary border border-bark/15 text-bark px-8 py-4 rounded-full font-medium text-sm tracking-wide hover:bg-bark hover:text-white">
+                            Explore Collections
+                        </a>
+                    </div>
+
+                    <!-- Trust Bar -->
+                    <div class="hero-reveal flex flex-wrap items-center gap-6 md:gap-8 text-xs md:text-[13px] text-bark-lighter font-medium">
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="truck" class="w-4 h-4 text-sage-deep"></i>
+                            Same-Day Delivery
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                            4.9★ from 2,400+ reviews
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="leaf" class="w-4 h-4 text-sage-deep"></i>
+                            Eco-Friendly
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right: Image -->
+                <div class="relative order-1 lg:order-2 flex justify-center lg:justify-end">
+                    <div class="relative">
+                        <!-- Organic shape behind image -->
+                        <div class="absolute inset-0 bg-gradient-to-br from-sage-light/60 via-cream-200/40 to-rose-light/40 rounded-[40%_60%_55%_45%/60%_40%_60%_40%] scale-110 blur-sm"></div>
+
+                        <!-- Main Image -->
+                        <div class="hero-image-wrapper relative w-[320px] sm:w-[400px] md:w-[460px] lg:w-[500px] aspect-[4/5] overflow-hidden rounded-[2.5rem]">
+                            <img src="https://picsum.photos/seed/peony-bloom-main/800/1000" alt="Beautiful floral arrangement"
+                                 class="w-full h-full object-cover" loading="eager">
+                            <div class="absolute inset-0 bg-gradient-to-t from-bark/10 via-transparent to-transparent"></div>
+                        </div>
+
+                        <!-- Floating Badge -->
+                        <div class="float-animation absolute -left-6 md:-left-12 bottom-20 md:bottom-28 bg-white/90 backdrop-blur-md rounded-2xl px-4 py-3 shadow-lg shadow-bark/5 flex items-center gap-3">
+                            <div class="w-10 h-10 bg-sage-bg rounded-xl flex items-center justify-center">
+                                <i data-lucide="clock" class="w-5 h-5 text-sage-deep"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-bark">Same Day</p>
+                                <p class="text-[10px] text-bark-lighter">Order by 2 PM</p>
+                            </div>
+                        </div>
+
+                        <!-- Floating Rating Badge -->
+                        <div class="float-animation absolute -right-4 md:-right-8 top-16 md:top-20 bg-white/90 backdrop-blur-md rounded-2xl px-4 py-3 shadow-lg shadow-bark/5" style="animation-delay: -2s;">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-gold-soft fill-gold-soft"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-gold-soft fill-gold-soft"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-gold-soft fill-gold-soft"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-gold-soft fill-gold-soft"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-gold-soft fill-gold-soft"></i>
+                            </div>
+                            <p class="text-[10px] font-medium text-bark-lighter">2,400+ Happy Customers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ MARQUEE TICKER ============ -->
+    <div class="relative py-5 md:py-6 border-y border-bark/[0.04] bg-cream-50 overflow-hidden">
+        <div class="marquee-track flex items-center gap-8 whitespace-nowrap" style="width: max-content;">
+            <span class="text-[11px] font-semibold tracking-[0.25em] uppercase text-bark-muted flex items-center gap-8">
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-rose-soft pulse-soft"></span>Handcrafted Bouquets</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sage-soft pulse-soft" style="animation-delay:0.5s"></span>Same-Day Delivery</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-lavender-soft pulse-soft" style="animation-delay:1s"></span>Farm Fresh Flowers</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold-soft pulse-soft" style="animation-delay:1.5s"></span>Eco-Friendly Packaging</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-rose-soft pulse-soft" style="animation-delay:2s"></span>Trusted by 10,000+</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sage-soft pulse-soft" style="animation-delay:2.5s"></span>Artisan Arrangements</span>
+            </span>
+            <span class="text-[11px] font-semibold tracking-[0.25em] uppercase text-bark-muted flex items-center gap-8">
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-rose-soft pulse-soft"></span>Handcrafted Bouquets</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sage-soft pulse-soft" style="animation-delay:0.5s"></span>Same-Day Delivery</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-lavender-soft pulse-soft" style="animation-delay:1s"></span>Farm Fresh Flowers</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold-soft pulse-soft" style="animation-delay:1.5s"></span>Eco-Friendly Packaging</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-rose-soft pulse-soft" style="animation-delay:2s"></span>Trusted by 10,000+</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-sage-soft pulse-soft" style="animation-delay:2.5s"></span>Artisan Arrangements</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- ============ OCCASIONS SECTION ============ -->
+    <section id="occasions" class="py-20 md:py-32 relative">
+        <div class="absolute top-0 left-0 w-[400px] h-[400px] bg-lavender-soft/8 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto px-5 md:px-8">
+            <!-- Section Header -->
+            <div class="text-center mb-12 md:mb-16 section-header">
+                <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-rose-deep mb-4">
+                    <span class="w-8 h-px bg-rose-deep"></span>
+                    Shop by Occasion
+                    <span class="w-8 h-px bg-rose-deep"></span>
+                </span>
+                <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl font-medium tracking-tight text-bark mb-4">
+                    Every Moment <span class="italic text-rose-deep">Deserves</span> Flowers
+                </h2>
+                <p class="text-bark-lighter text-base md:text-lg font-light max-w-lg mx-auto">
+                    Find the perfect arrangement for every meaningful moment
+                </p>
+            </div>
+
+            <!-- Occasion Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 occasion-grid">
+                <!-- Birthday -->
+                <a href="#" class="occasion-card group relative rounded-3xl overflow-hidden aspect-[4/5] md:aspect-[3/4]">
+                    <img src="https://picsum.photos/seed/birthday-bloom/600/750" alt="Birthday flowers"
+                         class="occasion-image w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-bark/60 via-bark/10 to-transparent"></div>
+                    <div class="occasion-overlay absolute inset-0 bg-rose-deep/20 opacity-0"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-5 md:p-7">
+                        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white/70 mb-1.5 block">Celebrate</span>
+                        <h3 class="font-serif text-xl md:text-2xl font-medium text-white">Birthday</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/80 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <span>Shop Now</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Anniversary -->
+                <a href="#" class="occasion-card group relative rounded-3xl overflow-hidden aspect-[4/5] md:aspect-[3/4]">
+                    <img src="https://picsum.photos/seed/anniversary-rose/600/750" alt="Anniversary flowers"
+                         class="occasion-image w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-bark/60 via-bark/10 to-transparent"></div>
+                    <div class="occasion-overlay absolute inset-0 bg-rose-deep/20 opacity-0"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-5 md:p-7">
+                        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white/70 mb-1.5 block">Celebrate</span>
+                        <h3 class="font-serif text-xl md:text-2xl font-medium text-white">Anniversary</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/80 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <span>Shop Now</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Wedding -->
+                <a href="#" class="occasion-card group relative rounded-3xl overflow-hidden aspect-[4/5] md:aspect-[3/4] col-span-2 md:col-span-1">
+                    <img src="https://picsum.photos/seed/wedding-bouquet/600/750" alt="Wedding flowers"
+                         class="occasion-image w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-bark/60 via-bark/10 to-transparent"></div>
+                    <div class="occasion-overlay absolute inset-0 bg-lavender-deep/20 opacity-0"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-5 md:p-7">
+                        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white/70 mb-1.5 block">Special Day</span>
+                        <h3 class="font-serif text-xl md:text-2xl font-medium text-white">Wedding</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/80 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <span>Shop Now</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Sympathy -->
+                <a href="#" class="occasion-card group relative rounded-3xl overflow-hidden aspect-[4/5] md:aspect-[3/4]">
+                    <img src="https://picsum.photos/seed/white-lily-soft/600/750" alt="Sympathy flowers"
+                         class="occasion-image w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-bark/60 via-bark/10 to-transparent"></div>
+                    <div class="occasion-overlay absolute inset-0 bg-sage-deep/20 opacity-0"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-5 md:p-7">
+                        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white/70 mb-1.5 block">With Care</span>
+                        <h3 class="font-serif text-xl md:text-2xl font-medium text-white">Sympathy</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/80 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <span>Shop Now</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Congratulations -->
+                <a href="#" class="occasion-card group relative rounded-3xl overflow-hidden aspect-[4/5] md:aspect-[3/4]">
+                    <img src="https://picsum.photos/seed/sunflower-golden/600/750" alt="Congratulations flowers"
+                         class="occasion-image w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-bark/60 via-bark/10 to-transparent"></div>
+                    <div class="occasion-overlay absolute inset-0 bg-gold-soft/20 opacity-0"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-5 md:p-7">
+                        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white/70 mb-1.5 block">Celebrate</span>
+                        <h3 class="font-serif text-xl md:text-2xl font-medium text-white">Congratulations</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/80 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <span>Shop Now</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Valentine's Day -->
+                <a href="#" class="occasion-card group relative rounded-3xl overflow-hidden aspect-[4/5] md:aspect-[3/4] col-span-2 md:col-span-1">
+                    <img src="https://picsum.photos/seed/red-roses-deep/600/750" alt="Valentine's Day flowers"
+                         class="occasion-image w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-bark/60 via-bark/10 to-transparent"></div>
+                    <div class="occasion-overlay absolute inset-0 bg-rose-deep/25 opacity-0"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-5 md:p-7">
+                        <span class="text-[10px] font-semibold tracking-[0.15em] uppercase text-white/70 mb-1.5 block">With Love</span>
+                        <h3 class="font-serif text-xl md:text-2xl font-medium text-white">Valentine's Day</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/80 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <span>Shop Now</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ ORGANIC DIVIDER ============ -->
+    <div class="organic-divider text-cream-200">
+        <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <path d="M0,40 C240,10 480,55 720,35 C960,15 1200,50 1440,30 L1440,60 L0,60 Z" fill="currentColor"/>
+        </svg>
+    </div>
+
+    <!-- ============ PRODUCTS SECTION ============ -->
+    <section id="products" class="py-20 md:py-32 bg-cream-200 relative">
+        <div class="absolute top-20 right-0 w-[350px] h-[350px] bg-rose-soft/8 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute bottom-20 left-0 w-[300px] h-[300px] bg-sage-soft/8 rounded-full blur-[80px] pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto px-5 md:px-8">
+            <!-- Section Header -->
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12 md:mb-16 section-header">
+                <div>
+                    <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-rose-deep mb-4">
+                        <span class="w-8 h-px bg-rose-deep"></span>
+                        Best Sellers
+                    </span>
+                    <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl font-medium tracking-tight text-bark">
+                        Curated <span class="italic text-rose-deep">Bouquets</span>
+                    </h2>
+                </div>
+                <a href="#" class="inline-flex items-center gap-2 text-sm font-medium text-bark-light hover:text-rose-deep transition-colors group">
+                    View All Collection
+                    <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+                </a>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 product-grid">
+                <!-- Product 1 -->
+                <div class="product-card group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500">
+                    <div class="relative aspect-[3/4] overflow-hidden bg-cream-100">
+                        <img src="https://picsum.photos/seed/pink-peony-arr/600/800" alt="Blushing Peony" class="product-image w-full h-full object-cover">
+                        <!-- Badge -->
+                        <span class="absolute top-4 left-4 bg-rose-bg text-rose-deep text-[10px] font-semibold tracking-[0.1em] uppercase px-3 py-1.5 rounded-full">Best Seller</span>
+                        <!-- Wishlist -->
+                        <button class="wishlist-btn absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform" data-product="1">
+                            <i data-lucide="heart" class="w-4 h-4 text-bark-lighter"></i>
+                        </button>
+                        <!-- Quick Add -->
+                        <div class="quick-add absolute bottom-4 left-4 right-4">
+                            <button class="add-to-cart w-full bg-bark text-white text-[11px] font-semibold tracking-[0.1em] uppercase py-3.5 rounded-2xl hover:bg-bark/90 transition-colors flex items-center justify-center gap-2" data-name="Blushing Peony" data-price="65">
+                                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                                Quick Add
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-1 mb-2">
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <span class="text-[10px] text-bark-muted ml-1">(128)</span>
+                        </div>
+                        <h3 class="font-serif text-base md:text-lg font-medium text-bark mb-1">Blushing Peony</h3>
+                        <p class="text-sm font-medium text-rose-deep">$65.00</p>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="product-card group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500">
+                    <div class="relative aspect-[3/4] overflow-hidden bg-cream-100">
+                        <img src="https://picsum.photos/seed/white-tulip-eleg/600/800" alt="Ivory Elegance" class="product-image w-full h-full object-cover">
+                        <span class="absolute top-4 left-4 bg-sage-bg text-sage-deep text-[10px] font-semibold tracking-[0.1em] uppercase px-3 py-1.5 rounded-full">New</span>
+                        <button class="wishlist-btn absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform" data-product="2">
+                            <i data-lucide="heart" class="w-4 h-4 text-bark-lighter"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-4 left-4 right-4">
+                            <button class="add-to-cart w-full bg-bark text-white text-[11px] font-semibold tracking-[0.1em] uppercase py-3.5 rounded-2xl hover:bg-bark/90 transition-colors flex items-center justify-center gap-2" data-name="Ivory Elegance" data-price="55">
+                                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                                Quick Add
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-1 mb-2">
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-cream-300"></i>
+                            <span class="text-[10px] text-bark-muted ml-1">(84)</span>
+                        </div>
+                        <h3 class="font-serif text-base md:text-lg font-medium text-bark mb-1">Ivory Elegance</h3>
+                        <p class="text-sm font-medium text-rose-deep">$55.00</p>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="product-card group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500">
+                    <div class="relative aspect-[3/4] overflow-hidden bg-cream-100">
+                        <img src="https://picsum.photos/seed/lavender-field-b/600/800" alt="Lavender Dreams" class="product-image w-full h-full object-cover">
+                        <button class="wishlist-btn absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform" data-product="3">
+                            <i data-lucide="heart" class="w-4 h-4 text-bark-lighter"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-4 left-4 right-4">
+                            <button class="add-to-cart w-full bg-bark text-white text-[11px] font-semibold tracking-[0.1em] uppercase py-3.5 rounded-2xl hover:bg-bark/90 transition-colors flex items-center justify-center gap-2" data-name="Lavender Dreams" data-price="70">
+                                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                                Quick Add
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-1 mb-2">
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <span class="text-[10px] text-bark-muted ml-1">(203)</span>
+                        </div>
+                        <h3 class="font-serif text-base md:text-lg font-medium text-bark mb-1">Lavender Dreams</h3>
+                        <p class="text-sm font-medium text-rose-deep">$70.00</p>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="product-card group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-500">
+                    <div class="relative aspect-[3/4] overflow-hidden bg-cream-100">
+                        <img src="https://picsum.photos/seed/golden-sunset-fl/600/800" alt="Golden Sunset" class="product-image w-full h-full object-cover">
+                        <span class="absolute top-4 left-4 bg-lavender-bg text-lavender-deep text-[10px] font-semibold tracking-[0.1em] uppercase px-3 py-1.5 rounded-full">Limited</span>
+                        <button class="wishlist-btn absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform" data-product="4">
+                            <i data-lucide="heart" class="w-4 h-4 text-bark-lighter"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-4 left-4 right-4">
+                            <button class="add-to-cart w-full bg-bark text-white text-[11px] font-semibold tracking-[0.1em] uppercase py-3.5 rounded-2xl hover:bg-bark/90 transition-colors flex items-center justify-center gap-2" data-name="Golden Sunset" data-price="60">
+                                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                                Quick Add
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-1 mb-2">
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-gold-soft fill-gold-soft"></i>
+                            <i data-lucide="star" class="w-3 h-3 text-cream-300"></i>
+                            <span class="text-[10px] text-bark-muted ml-1">(67)</span>
+                        </div>
+                        <h3 class="font-serif text-base md:text-lg font-medium text-bark mb-1">Golden Sunset</h3>
+                        <p class="text-sm font-medium text-rose-deep">$60.00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ WHY SHOP WITH US ============ -->
+    <section id="why-us" class="py-20 md:py-32 relative overflow-hidden">
+        <div class="absolute bottom-0 right-0 w-[500px] h-[500px] bg-sage-soft/8 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-0 left-1/3 w-[300px] h-[300px] bg-rose-soft/6 rounded-full blur-[80px] pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto px-5 md:px-8">
+            <!-- Section Header -->
+            <div class="text-center mb-12 md:mb-16 section-header">
+                <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-rose-deep mb-4">
+                    <span class="w-8 h-px bg-rose-deep"></span>
+                    The Bloomère Difference
+                    <span class="w-8 h-px bg-rose-deep"></span>
+                </span>
+                <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl font-medium tracking-tight text-bark">
+                    Why <span class="italic text-rose-deep">Choose</span> Us
+                </h2>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 feature-grid">
+                <!-- Feature 1 -->
+                <div class="feature-card bg-white rounded-3xl p-7 md:p-8 text-center border border-bark/[0.04]">
+                    <div class="w-14 h-14 bg-rose-bg rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="truck" class="w-6 h-6 text-rose-deep"></i>
+                    </div>
+                    <h3 class="font-serif text-lg font-medium text-bark mb-2.5">Same-Day Delivery</h3>
+                    <p class="text-sm text-bark-lighter leading-relaxed font-light">Order by 2 PM for same-day delivery across the city</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card bg-white rounded-3xl p-7 md:p-8 text-center border border-bark/[0.04]">
+                    <div class="w-14 h-14 bg-sage-bg rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="flower-2" class="w-6 h-6 text-sage-deep"></i>
+                    </div>
+                    <h3 class="font-serif text-lg font-medium text-bark mb-2.5">Farm Fresh Blooms</h3>
+                    <p class="text-sm text-bark-lighter leading-relaxed font-light">Sourced directly from local farms for maximum freshness</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card bg-white rounded-3xl p-7 md:p-8 text-center border border-bark/[0.04]">
+                    <div class="w-14 h-14 bg-lavender-bg rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="leaf" class="w-6 h-6 text-lavender-deep"></i>
+                    </div>
+                    <h3 class="font-serif text-lg font-medium text-bark mb-2.5">Eco-Friendly</h3>
+                    <p class="text-sm text-bark-lighter leading-relaxed font-light">Sustainable packaging that's beautiful and responsible</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card bg-white rounded-3xl p-7 md:p-8 text-center border border-bark/[0.04]">
+                    <div class="w-14 h-14 bg-gold-light/50 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <i data-lucide="shield-check" class="w-6 h-6 text-gold-deep"></i>
+                    </div>
+                    <h3 class="font-serif text-lg font-medium text-bark mb-2.5">Satisfaction Guaranteed</h3>
+                    <p class="text-sm text-bark-lighter leading-relaxed font-light">If you're not delighted, we'll make it right — promise</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ TESTIMONIALS SECTION ============ -->
+    <section id="testimonials" class="py-20 md:py-32 bg-cream-50 relative">
+        <div class="absolute top-0 left-0 w-[400px] h-[400px] bg-rose-soft/6 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-[350px] h-[350px] bg-lavender-soft/6 rounded-full blur-[80px] pointer-events-none"></div>
+
+        <div class="max-w-[1400px] mx-auto px-5 md:px-8">
+            <!-- Section Header -->
+            <div class="text-center mb-12 md:mb-16 section-header">
+                <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-rose-deep mb-4">
+                    <span class="w-8 h-px bg-rose-deep"></span>
+                    Testimonials
+                    <span class="w-8 h-px bg-rose-deep"></span>
+                </span>
+                <h2 class="font-serif text-3xl md:text-4xl lg:text-5xl font-medium tracking-tight text-bark">
+                    What Our <span class="italic text-rose-deep">Customers</span> Say
+                </h2>
+            </div>
+
+            <!-- Testimonials Grid -->
+            <div class="grid md:grid-cols-3 gap-5 md:gap-6 testimonial-grid">
+                <!-- Testimonial 1 -->
+                <div class="bg-white rounded-3xl p-7 md:p-8 border border-bark/[0.04] shadow-sm">
+                    <div class="flex items-center gap-1 mb-5">
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                    </div>
+                    <p class="text-bark-light leading-relaxed mb-6 font-light text-[15px]">
+                        "The most beautiful bouquet I've ever received. Every bloom was perfect and the presentation was absolutely stunning. It made my birthday feel so special."
+                    </p>
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-full overflow-hidden bg-cream-200 flex-shrink-0">
+                            <img src="https://picsum.photos/seed/sarah-face/100/100" alt="Sarah M." class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-bark">Sarah M.</p>
+                            <p class="text-xs text-bark-muted">Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="bg-white rounded-3xl p-7 md:p-8 border border-bark/[0.04] shadow-sm">
+                    <div class="flex items-center gap-1 mb-5">
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                    </div>
+                    <p class="text-bark-light leading-relaxed mb-6 font-light text-[15px]">
+                        "Ordered for our anniversary and the arrangement exceeded all expectations. My wife was in tears — the good kind. Will definitely be a repeat customer."
+                    </p>
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-full overflow-hidden bg-cream-200 flex-shrink-0">
+                            <img src="https://picsum.photos/seed/james-face/100/100" alt="James K." class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-bark">James K.</p>
+                            <p class="text-xs text-bark-muted">Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="bg-white rounded-3xl p-7 md:p-8 border border-bark/[0.04] shadow-sm">
+                    <div class="flex items-center gap-1 mb-5">
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-soft fill-gold-soft"></i>
+                    </div>
+                    <p class="text-bark-light leading-relaxed mb-6 font-light text-[15px]">
+                        "Fast delivery, stunning presentation, and incredible freshness. The eco-friendly packaging was a lovely touch. I've already recommended Bloomère to all my friends."
+                    </p>
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-full overflow-hidden bg-cream-200 flex-shrink-0">
+                            <img src="https://picsum.photos/seed/emma-face/100/100" alt="Emma W." class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-bark">Emma W.</p>
+                            <p class="text-xs text-bark-muted">Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ NEWSLETTER SECTION ============ -->
+    <section id="newsletter" class="py-20 md:py-32 relative overflow-hidden">
+        <!-- Decorative Background -->
+        <div class="absolute inset-0 bg-gradient-to-br from-rose-bg/50 via-cream-100 to-lavender-bg/30"></div>
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-rose-soft/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-lavender-soft/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-sage-soft/5 rounded-full blur-[140px] pointer-events-none"></div>
+
+        <!-- Decorative floral line art -->
+        <div class="absolute top-8 left-8 md:top-12 md:left-16 opacity-[0.07] pointer-events-none">
+            <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="40" r="15" stroke="#2D2926" stroke-width="1.5"/>
+                <circle cx="40" cy="55" r="12" stroke="#2D2926" stroke-width="1.5"/>
+                <circle cx="80" cy="55" r="12" stroke="#2D2926" stroke-width="1.5"/>
+                <circle cx="45" cy="75" r="10" stroke="#2D2926" stroke-width="1.5"/>
+                <circle cx="75" cy="75" r="10" stroke="#2D2926" stroke-width="1.5"/>
+                <path d="M60 55 L60 110" stroke="#2D2926" stroke-width="1.5"/>
+                <path d="M60 75 L45 90" stroke="#2D2926" stroke-width="1"/>
+                <path d="M60 85 L78 95" stroke="#2D2926" stroke-width="1"/>
+            </svg>
+        </div>
+        <div class="absolute bottom-8 right-8 md:bottom-12 md:right-16 opacity-[0.07] pointer-events-none rotate-180">
+            <svg width="100" height="100" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="40" r="15" stroke="#2D2926" stroke-width="1.5"/>
+                <circle cx="40" cy="55" r="12" stroke="#2D2926" stroke-width="1.5"/>
+                <circle cx="80" cy="55" r="12" stroke="#2D2926" stroke-width="1.5"/>
+                <path d="M60 55 L60 110" stroke="#2D2926" stroke-width="1.5"/>
+            </svg>
+        </div>
+
+        <div class="relative z-10 max-w-[640px] mx-auto px-5 md:px-8 text-center newsletter-section">
+            <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-rose-deep mb-5">
+                <span class="w-8 h-px bg-rose-deep"></span>
+                Stay Connected
+                <span class="w-8 h-px bg-rose-deep"></span>
+            </span>
+            <h2 class="font-serif text-3xl md:text-4xl lg:text-[2.75rem] font-medium tracking-tight text-bark mb-5 leading-[1.15]">
+                Get Floral Inspiration<br>& <span class="italic text-rose-deep">Exclusive</span> Offers
+            </h2>
+            <p class="text-bark-lighter text-base md:text-lg font-light leading-relaxed mb-8 md:mb-10 max-w-md mx-auto">
+                Join 10,000+ flower lovers. Get early access to seasonal collections and 15% off your first order.
+            </p>
+
+            <!-- Newsletter Form -->
+            <form id="newsletter-form" class="flex flex-col sm:flex-row items-stretch gap-3 max-w-md mx-auto">
+                <div class="flex-1 relative">
+                    <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-bark-muted pointer-events-none"></i>
+                    <input type="email" id="newsletter-email" placeholder="Enter your email" required
+                           class="w-full bg-white border border-bark/[0.08] rounded-full pl-11 pr-5 py-4 text-sm text-bark placeholder-bark-muted focus:border-rose-soft focus:ring-2 focus:ring-rose-soft/20 transition-all">
+                </div>
+                <button type="submit" class="btn-primary text-white px-7 py-4 rounded-full font-medium text-sm tracking-wide flex items-center justify-center gap-2 whitespace-nowrap">
+                    Subscribe
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Success Message -->
+            <div id="newsletter-success" class="hidden mt-6 inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-5 py-3 shadow-sm border border-sage-soft/20">
+                <i data-lucide="check-circle" class="w-4 h-4 text-sage-deep"></i>
+                <span class="text-sm text-sage-deep font-medium">Welcome! Check your inbox for 15% off.</span>
+            </div>
+
+            <p class="text-[11px] text-bark-muted mt-4">No spam, ever. Unsubscribe anytime.</p>
+        </div>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer id="footer" class="bg-bark text-white/70 relative overflow-hidden">
+        <!-- Subtle gradient at top -->
+        <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+
+        <div class="max-w-[1400px] mx-auto px-5 md:px-8 pt-16 md:pt-20 pb-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-10 md:gap-8 mb-14 md:mb-20">
+                <!-- Brand Column -->
+                <div class="col-span-2 md:col-span-4 lg:col-span-1 mb-4 lg:mb-0">
+                    <a href="#" class="font-serif text-[1.65rem] font-medium tracking-tight text-white inline-block mb-4">
+                        Bloom<span class="text-rose-soft italic">è</span>re
+                    </a>
+                    <p class="text-sm text-white/40 font-light leading-relaxed max-w-xs mb-6">
+                        Artisan floral arrangements crafted with love, delivered with care. Making every moment bloom since 2019.
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <a href="#" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/20 transition-all">
+                            <i data-lucide="instagram" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/20 transition-all">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                        </a>
+                        <a href="#" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/20 transition-all">
+                            <i data-lucide="facebook" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/10 hover:border-white/20 transition-all">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 0010.86 4.48 6.28 6.28 0 001.86-4.48V8.73a8.26 8.26 0 004.84 1.56V6.84a4.84 4.84 0 01-1.12-.15z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Shop -->
+                <div>
+                    <h4 class="text-[11px] font-semibold tracking-[0.2em] uppercase text-white/30 mb-5">Shop</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">All Bouquets</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Best Sellers</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">New Arrivals</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Gift Sets</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Plants</a></li>
+                    </ul>
+                </div>
+
+                <!-- Occasions -->
+                <div>
+                    <h4 class="text-[11px] font-semibold tracking-[0.2em] uppercase text-white/30 mb-5">Occasions</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Birthday</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Anniversary</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Wedding</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Sympathy</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Valentine's</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company -->
+                <div>
+                    <h4 class="text-[11px] font-semibold tracking-[0.2em] uppercase text-white/30 mb-5">Company</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">About Us</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Our Story</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Careers</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Press</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Support -->
+                <div>
+                    <h4 class="text-[11px] font-semibold tracking-[0.2em] uppercase text-white/30 mb-5">Support</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">FAQ</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Delivery Info</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Returns</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Privacy Policy</a></li>
+                        <li><a href="#" class="text-sm text-white/50 hover:text-white transition-colors font-light">Terms</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Payment & Copyright -->
+            <div class="border-t border-white/[0.06] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-white/25 font-light">© 2025 Bloomère. All rights reserved. Crafted with <span class="text-rose-soft">♥</span></p>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2.5 text-white/20">
+                        <div class="w-10 h-6 rounded bg-white/10 flex items-center justify-center text-[8px] font-bold tracking-wide">VISA</div>
+                        <div class="w-10 h-6 rounded bg-white/10 flex items-center justify-center text-[8px] font-bold tracking-wide">MC</div>
+                        <div class="w-10 h-6 rounded bg-white/10 flex items-center justify-center text-[7px] font-bold tracking-wide">AMEX</div>
+                        <div class="w-10 h-6 rounded bg-white/10 flex items-center justify-center text-[7px] font-bold tracking-wide">PP</div>
+                        <div class="w-10 h-6 rounded bg-white/10 flex items-center justify-center text-[6px] font-bold tracking-wide">APPLE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============ TOAST CONTAINER ============ -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[9998] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- ============ BACK TO TOP ============ -->
+    <button id="back-to-top" class="back-to-top fixed bottom-6 left-6 z-50 w-11 h-11 bg-white rounded-full shadow-lg shadow-bark/10 border border-bark/[0.06] flex items-center justify-center hover:shadow-xl hover:-translate-y-0.5 transition-all pointer-events-none">
+        <i data-lucide="arrow-up" class="w-4 h-4 text-bark-light"></i>
+    </button>
+
+
+    <!-- ============ JAVASCRIPT ============ -->
+    <script>
+        // ---- Initialize Lucide Icons ----
+        lucide.createIcons();
+
+        // ---- Lenis Smooth Scroll ----
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+        });
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+        // Sync Lenis with GSAP ScrollTrigger
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+
+        // ---- Navbar Scroll Effect ----
+        const navbar = document.getElementById('navbar');
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            if (scrollY > 60) {
+                navbar.classList.add('bg-cream-100/80', 'backdrop-blur-xl', 'border-b', 'border-bark/[0.04]', 'shadow-sm');
+            } else {
+                navbar.classList.remove('bg-cream-100/80', 'backdrop-blur-xl', 'border-b', 'border-bark/[0.04]', 'shadow-sm');
+            }
+            lastScroll = scrollY;
+        });
+
+        // ---- Mobile Menu ----
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+        let menuOpen = false;
+
+        menuToggle.addEventListener('click', () => {
+            menuOpen = !menuOpen;
+            if (menuOpen) {
+                mobileMenu.classList.add('open');
+                menuIcon.setAttribute('data-lucide', 'x');
+                document.body.style.overflow = 'hidden';
+            } else {
+                mobileMenu.classList.remove('open');
+                menuIcon.setAttribute('data-lucide', 'menu');
+                document.body.style.overflow = '';
+            }
+            lucide.createIcons();
+        });
+
+        // Close mobile menu on link click
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                menuOpen = false;
+                mobileMenu.classList.remove('open');
+                menuIcon.setAttribute('data-lucide', 'menu');
+                document.body.style.overflow = '';
+                lucide.createIcons();
+            });
+        });
+
+        // ---- Cart Functionality ----
+        let cartCount = 0;
+        const cartCountEl = document.getElementById('cart-count');
+
+        function updateCartCount() {
+            if (cartCount > 0) {
+                cartCountEl.textContent = cartCount;
+                cartCountEl.classList.remove('opacity-0', 'scale-0');
+                cartCountEl.classList.add('opacity-100', 'scale-100');
+            } else {
+                cartCountEl.classList.add('opacity-0', 'scale-0');
+                cartCountEl.classList.remove('opacity-100', 'scale-100');
+            }
+        }
+
+        // Add to Cart Buttons
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const name = btn.dataset.name;
+                const price = btn.dataset.price;
+                cartCount++;
+                updateCartCount();
+                showToast(`${name} added to cart — $${price}`, 'success');
+
+                // Button feedback
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> Added`;
+                btn.classList.add('bg-sage-deep');
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.classList.remove('bg-sage-deep');
+                    lucide.createIcons();
+                }, 1500);
+            });
+        });
+
+        // ---- Wishlist Toggle ----
+        document.querySelectorAll('.wishlist-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                btn.classList.toggle('active');
+                const isActive = btn.classList.contains('active');
+                showToast(isActive ? 'Added to wishlist ♥' : 'Removed from wishlist', isActive ? 'success' : 'info');
+                lucide.createIcons();
+            });
+        });
+
+        // ---- Toast System ----
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-white' : 'bg-white';
+            const iconColor = type === 'success' ? 'text-sage-deep' : 'text-bark-light';
+
+            toast.className = `toast-enter ${bgColor} rounded-2xl px-5 py-4 shadow-xl shadow-bark/10 border border-bark/[0.04] flex items-center gap-3 pointer-events-auto max-w-sm`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4 ${iconColor} flex-shrink-0"></i>
+                <span class="text-sm text-bark font-medium">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        // ---- Newsletter Form ----
+        const newsletterForm = document.getElementById('newsletter-form');
+        const newsletterSuccess = document.getElementById('newsletter-success');
+
+        newsletterForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('newsletter-email').value;
+            if (email) {
+                newsletterForm.classList.add('hidden');
+                newsletterSuccess.classList.remove('hidden');
+                newsletterSuccess.classList.add('inline-flex');
+                showToast('Welcome to the Bloomère family! 🌸', 'success');
+            }
+        });
+
+        // ---- Back to Top ----
+        const backToTop = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 600) {
+                backToTop.classList.add('visible');
+                backToTop.classList.remove('pointer-events-none');
+                backToTop.classList.add('pointer-events-auto');
+            } else {
+                backToTop.classList.remove('visible');
+                backToTop.classList.add('pointer-events-none');
+                backToTop.classList.remove('pointer-events-auto');
+            }
+        });
+        backToTop.addEventListener('click', () => {
+            lenis.scrollTo(0, { duration: 1.5 });
+        });
+
+        // ---- GSAP Animations ----
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero entrance
+        gsap.from('.hero-reveal', {
+            y: 40, opacity: 0, duration: 1, stagger: 0.15,
+            ease: 'power3.out', delay: 0.3
+        });
+
+        // Hero image
+        gsap.from('.hero-image-wrapper', {
+            scale: 0.9, opacity: 0, duration: 1.4, ease: 'power3.out', delay: 0.1
+        });
+
+        // Floating badges
+        gsap.from('.float-animation', {
+            scale: 0, opacity: 0, duration: 0.8, stagger: 0.2,
+            ease: 'back.out(1.7)', delay: 1.2
+        });
+
+        // Section headers
+        gsap.utils.toArray('.section-header').forEach(header => {
+            gsap.from(header.children, {
+                y: 30, opacity: 0, duration: 0.8, stagger: 0.1,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: header,
+                    start: 'top 82%',
+                    toggleActions: 'play none none none'
+                }
+            });
+        });
+
+        // Occasion grid
+        gsap.from('.occasion-card', {
+            y: 50, opacity: 0, duration: 0.8, stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '.occasion-grid',
+                start: 'top 80%',
+                toggleActions: 'play none none none'
+            }
+        });
+
+        // Product grid
+        gsap.from('.product-card', {
+            y: 50, opacity: 0, duration: 0.8, stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '.product-grid',
+                start: 'top 80%',
+                toggleActions: 'play none none none'
+            }
+        });
+
+        // Feature grid
+        gsap.from('.feature-card', {
+            y: 40, opacity: 0, duration: 0.7, stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '.feature-grid',
+                start: 'top 80%',
+                toggleActions: 'play none none none'
+            }
+        });
+
+        // Testimonial grid
+        gsap.from('.testimonial-grid > div', {
+            y: 40, opacity: 0, duration: 0.7, stagger: 0.12,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '.testimonial-grid',
+                start: 'top 80%',
+                toggleActions: 'play none none none'
+            }
+        });
+
+        // Newsletter section
+        gsap.from('.newsletter-section > *', {
+            y: 30, opacity: 0, duration: 0.8, stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: '.newsletter-section',
+                start: 'top 80%',
+                toggleActions: 'play none none none'
+            }
+        });
+
+        // ---- Smooth scroll for anchor links ----
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href !== '#') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        lenis.scrollTo(target, { offset: -80, duration: 1.2 });
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
